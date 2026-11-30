@@ -82,6 +82,13 @@ jobs:
         env:
           E2E_PORT: '8801'
 
+      # On-demand renders (a missing page's 404 above all) must work on every
+      # supported Next.js minor, not just the one the adapter was built with.
+      - name: E2E — Missing pages are 404 on Next 16.2 and 16.4
+        run: e2e/not-found/run.sh
+        env:
+          E2E_PORT: '8802'
+
       # Use `npm publish` rather than `pnpm publish` — npm has the most
       # mature OIDC trusted-publishing implementation, and pnpm just
       # delegates to npm internally for the registry hit anyway.
