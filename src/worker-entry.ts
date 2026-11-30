@@ -10907,6 +10907,14 @@ async function invokeNodeHandler(request, mod, ctx, routeResult, handlerPathname
 
   // Build ServerResponse with streaming output
   const res = new ServerResponse(req);
+  // workerd's ServerResponse builds its own fetch Response and, from its
+  // constructor, rejects it with ERR_STREAM_PREMATURE_CLOSE on a 'close' that
+  // comes before it sent headers. We answer with our own Response, so workerd
+  // never sends headers, and we emit 'close' ourselves once the body is done:
+  // that rejection then has no handler and is logged as an unhandled rejection
+  // on every on-demand render. Drop the listeners workerd added; Next's own
+  // 'close' listeners are added later and are kept.
+  for (const listener of res.listeners("close")) res.removeListener("close", listener);
   const syntheticCloseListeners = [];
   let syntheticCloseFired = false;
   let __restoreAppPageFetchCacheShim = null;

@@ -125,6 +125,17 @@ for version in $NEXT_VERSIONS; do
   else
     printf '  ok    IncrementalCache constructed\n'
   fi
+  # workerd's node:http ServerResponse rejects its own Response with
+  # ERR_STREAM_PREMATURE_CLOSE when 'close' comes before it sent headers. The
+  # adapter answers with its own Response and emits 'close' itself, so an
+  # unremoved listener logs this error on every on-demand render.
+  if grep -q "Premature close" "$WORK/wrangler-$version.log"; then
+    printf '  FAIL  workerd logged a premature close:\n'
+    grep -m 1 -A 4 "Premature close" "$WORK/wrangler-$version.log" | sed 's/^/        /'
+    FAILED=$((FAILED + 1))
+  else
+    printf '  ok    no premature close logged\n'
+  fi
 
   stop_wrangler
 done
