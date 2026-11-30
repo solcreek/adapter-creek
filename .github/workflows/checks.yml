@@ -80,3 +80,20 @@ jobs:
 
       - name: Edge routes under webpack, in workerd
         run: e2e/edge-webpack/run.sh
+
+  # Runtime gate for on-demand renders on every supported Next.js minor: a
+  # missing page must be the app's 404. Under Next 16.4 the IncrementalCache
+  # constructor changed shape and every on-demand render returned 500.
+  not-found-e2e:
+    name: not-found-e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/install-dependencies
+        with:
+          node-version: '24'
+
+      - name: Missing pages are 404 on Next 16.2 and 16.4, in workerd
+        run: e2e/not-found/run.sh

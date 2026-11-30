@@ -3212,11 +3212,19 @@ function __creekGetIncrementalCache(requestHeaders) {
     return __creekApplyRequestRevalidatedTags(globalThis.__CREEK_INCREMENTAL_CACHE, requestHeaders);
   }
   try {
+    const prerenderManifest = __getPrerenderManifest();
     globalThis.__CREEK_INCREMENTAL_CACHE = new IncrementalCache({
       dev: false,
       minimalMode: false,
       requestHeaders: requestHeaders || {},
+      // Next 16.2 reads the manifest through a getter; Next 16.4 takes the
+      // manifest, its preview props and the i18n locales directly, and
+      // throws on a missing previewProps. Pass both shapes: each version
+      // ignores the other's keys.
       getPrerenderManifest: __getPrerenderManifest,
+      prerenderManifest,
+      previewProps: prerenderManifest.preview,
+      locales: I18N?.locales,
       CurCacheHandler: CreekCacheHandler,
     });
   } catch (err) {
